@@ -1,0 +1,30 @@
+[project]
+name = "smart-phone-addiction-app"
+version = "0.1.0"
+description = "Library, API and Streamlit app to predict smartphone addiction (Kaggle Playground S6E8)."
+readme = "README.md"
+authors = [
+    { name = "kapilbhatt-spec", email = "kapilbhatt234@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "joblib>=1.4",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scikit-learn>=1.5",
+]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.115", "uvicorn>=0.30"]
+app = ["streamlit>=1.40", "requests>=2.32"]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx2", "ipykernel>=6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[build-system]
+requires = ["uv_build>=0.12.10,<0.13.0"]
+build-backend = "uv_build"

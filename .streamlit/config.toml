@@ -1,0 +1,15 @@
+# Dark "midnight" theme. Custom HTML colours live in the CSS variables in frontend/app.py.
+[theme]
+base = "dark"
+primaryColor = "#8B7BFF"
+backgroundColor = "#0B0A1A"
+secondaryBackgroundColor = "#1A1833"
+textColor = "#ECEBFF"
+borderColor = "#2E2A55"
+showWidgetBorder = true
+baseRadius = "large"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap, sans-serif"
+headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap, sans-serif"
+
+[client]
+toolbarMode = "minimal"

@@ -7,7 +7,7 @@ from smart_phone_addiction_app.config import CATEGORIES, NUMERIC_RANGES, TARGET
 
 @pytest.fixture
 def raw_df() -> pd.DataFrame:
-    """A tiny hand-written frame with missing values, same columns as the dataset."""
+    # A tiny hand-written frame with missing values, same columns as the dataset.
     return pd.DataFrame({
         "age": [20.0, np.nan, 30.0, 25.0],
         "daily_screen_time_hours": [8.0, 4.0, np.nan, 0.0],
@@ -26,7 +26,7 @@ def raw_df() -> pd.DataFrame:
 
 @pytest.fixture
 def synthetic_df() -> pd.DataFrame:
-    """Random rows within the configured ranges, with a learnable target."""
+    # Random rows within the configured ranges, with a learnable target.
     rng = np.random.default_rng(0)
     n = 400
     df = pd.DataFrame({c: rng.uniform(lo, hi, n) for c, (lo, hi, _) in NUMERIC_RANGES.items()})

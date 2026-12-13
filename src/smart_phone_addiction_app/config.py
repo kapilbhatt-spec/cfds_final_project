@@ -1,27 +1,17 @@
-"""Single source of truth for paths, column names and input ranges.
-
-Every other module (library, API, frontend) reads from here, so adding or
-renaming a column only needs a change in this file.
-"""
+# Paths, column names and input ranges, used by the library, API and app.
 
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT / "data"
-MODELS_DIR = ROOT / "models"
-TRAIN_PATH = DATA_DIR / "train.csv"
-TEST_PATH = DATA_DIR / "test.csv"
-MODEL_PATH = MODELS_DIR / "model.joblib"
-METRICS_PATH = MODELS_DIR / "metrics.json"
-SUBMISSION_PATH = MODELS_DIR / "submission.csv"
+TRAIN_PATH = ROOT / "data" / "train.csv"
+MODEL_PATH = ROOT / "models" / "model.joblib"
+METRICS_PATH = ROOT / "models" / "metrics.json"
 
-ID_COL = "id"
 TARGET = "addicted_label"
-RANDOM_STATE = 42
+RANDOM_STATE = 103454545
 
-# numeric column -> (min, max, default). Bounds cover train.csv + test.csv;
-# the API validates against them and the UI uses them for its inputs.
-NUMERIC_RANGES: dict[str, tuple[float, float, float]] = {
+# column -> (min, max, default)
+NUMERIC_RANGES = {
     "age": (18, 35, 27),
     "daily_screen_time_hours": (0, 15, 7.8),
     "social_media_hours": (0, 8, 2.3),
@@ -33,8 +23,8 @@ NUMERIC_RANGES: dict[str, tuple[float, float, float]] = {
     "weekend_screen_time": (0, 18, 9.6),
 }
 
-# categorical column -> allowed levels
-CATEGORIES: dict[str, list[str]] = {
+# column -> allowed values
+CATEGORIES = {
     "gender": ["Female", "Male", "Other"],
     "stress_level": ["Low", "Medium", "High"],
     "academic_work_impact": ["No", "Yes"],

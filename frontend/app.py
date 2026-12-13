@@ -1,10 +1,9 @@
-"""Streamlit frontend: a short step-by-step questionnaire, then the risk estimate.
-
-    uv run streamlit run frontend/app.py
-
-The input pages come from SECTIONS. On the results page the app sends ONE request
-to POST /predict/batch with the profile plus one variant per "quick win".
-"""
+# Streamlit frontend: a short step-by-step questionnaire, then the risk estimate.
+#
+#     uv run streamlit run frontend/app.py
+#
+# The input pages come from SECTIONS. On the results page the app sends ONE request
+# to POST /predict/batch with the profile plus one variant per "quick win".
 
 import os
 from pathlib import Path
@@ -56,7 +55,7 @@ def label(column: str) -> str:
 
 
 def input_widget(column: str) -> None:
-    """Widgets store their value in st.session_state[column]."""
+    # Widgets store their value in st.session_state[column].
     if column in CATEGORIES:
         st.pills(label(column), CATEGORIES[column], key=column)
         return
@@ -67,7 +66,7 @@ def input_widget(column: str) -> None:
 
 
 def with_change(values: dict, column: str, change: float) -> dict:
-    """Copy of `values` with one column changed, kept inside its allowed range."""
+    # Copy of `values` with one column changed, kept inside its allowed range.
     lo, hi, _ = NUMERIC_RANGES[column]
     return {**values, column: min(max(values[column] + change, lo), hi)}
 
@@ -88,7 +87,7 @@ def start_over() -> None:
 
 
 def nav_buttons(back: tuple, forward: tuple) -> None:
-    """Back on the left, forward (primary) on the right. Each is (label, callback, args)."""
+    # Back on the left, forward (primary) on the right. Each is (label, callback, args).
     with st.container(horizontal=True, horizontal_alignment="distribute"):
         st.button(back[0], on_click=back[1], args=back[2], disabled=back[1] is None)
         st.button(forward[0], on_click=forward[1], args=forward[2], type="primary")

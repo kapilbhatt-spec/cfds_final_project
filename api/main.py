@@ -1,7 +1,4 @@
-"""FastAPI service that serves the trained model.
-
-    uv run uvicorn api.main:app --reload
-"""
+# Prediction API: uv run uvicorn api.main:app --reload
 
 from contextlib import asynccontextmanager
 from typing import Annotated, Literal
@@ -15,9 +12,7 @@ from smart_phone_addiction_app.data import to_frame
 from smart_phone_addiction_app.metrics import THRESHOLD
 from smart_phone_addiction_app.pipeline import load_model
 
-# Request schema generated from config: every field is optional (missing values
-# are imputed by the pipeline), numbers must be within the configured range and
-# categoricals must be one of the known levels. Extra keys such as "id" are ignored.
+# Input schema built from config; missing fields are allowed and filled by the pipeline.
 Datapoint = create_model(
     "Datapoint",
     **{c: (float | None, Field(None, ge=lo, le=hi)) for c, (lo, hi, _) in NUMERIC_RANGES.items()},

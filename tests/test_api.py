@@ -7,7 +7,7 @@ from smart_phone_addiction_app.pipeline import build_pipeline
 
 @pytest.fixture
 def client(synthetic_df, monkeypatch):
-    """API client backed by a small model trained on synthetic data (no files needed)."""
+    # API client backed by a small model trained on synthetic data (no files needed).
     model = build_pipeline("logistic_regression").fit(synthetic_df[FEATURE_COLS], synthetic_df[TARGET])
     import api.main as api
 

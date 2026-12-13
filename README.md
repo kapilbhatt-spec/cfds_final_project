@@ -47,7 +47,7 @@ scripts/train.py      # CLI entry point for training
 notebooks/            # walkthrough of the pipeline step by step
 tests/                # pytest: preprocessing, features, pipeline, API
 data/                 # train.csv, test.csv (not committed)
-models/               # model.joblib, metrics.json, submission.csv (generated, not committed)
+models/               # model.joblib, metrics.json (generated, not committed)
 ```
 
 ### Pipeline
@@ -71,7 +71,6 @@ models/               # model.joblib, metrics.json, submission.csv (generated, n
 4. Evaluates it on the hold-out split.
 5. Saves `models/model.joblib` and `models/metrics.json`.
 
-`scripts/train.py` also writes a Kaggle `submission.csv` for `test.csv`.
 
 Options: `uv run python scripts/train.py --model logistic_regression --n-iter 5 --cv 3 --tune-sample 50000`.
 

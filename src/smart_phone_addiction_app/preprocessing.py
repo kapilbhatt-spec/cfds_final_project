@@ -1,53 +1,34 @@
-"""Preprocessors: scikit-learn transformers that take and return DataFrames.
+# Preprocessing steps for the scikit-learn pipeline.
 
-To add one, subclass `BaseEstimator, TransformerMixin`, learn state in `fit`
-(attributes ending in `_`), never mutate the input in `transform`, and add
-it as a step in `pipeline.build_pipeline`.
-"""
-
-import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 
 
 class Imputer(BaseEstimator, TransformerMixin):
-    """Fill missing values in `columns` with a statistic learned on the training data.
+    # Fill missing values with the median, mean or most_frequent value from training.
 
-    strategy: "median", "mean" or "most_frequent".
-    """
-
-    def __init__(self, columns: list[str], strategy: str = "median"):
+    def __init__(self, columns, strategy="median"):
         self.columns = columns
         self.strategy = strategy
 
-    def fit(self, X: pd.DataFrame, y=None):
+    def fit(self, X, y=None):
         data = X[self.columns]
-        if self.strategy == "most_frequent":
-            self.fill_values_ = data.mode().iloc[0]
-        else:
-            self.fill_values_ = data.agg(self.strategy)
+        self.fill_values_ = data.mode().iloc[0] if self.strategy == "most_frequent" else data.agg(self.strategy)
         return self
 
-    def transform(self, X: pd.DataFrame) -> pd.DataFrame:
+    def transform(self, X):
         return X.fillna(self.fill_values_)
 
 
 class OneHotEncoder(BaseEstimator, TransformerMixin):
-    """Replace each categorical column with one 0/1 column per level seen in fit.
+    # One 0/1 column per category; unseen categories become all zeros.
 
-    Levels not seen during fit are encoded as all zeros.
-    """
-
-    def __init__(self, columns: list[str]):
+    def __init__(self, columns):
         self.columns = columns
 
-    def fit(self, X: pd.DataFrame, y=None):
+    def fit(self, X, y=None):
         self.categories_ = {c: sorted(X[c].dropna().unique()) for c in self.columns}
         return self
 
-    def transform(self, X: pd.DataFrame) -> pd.DataFrame:
-        dummies = {
-            f"{col}_{level}": (X[col] == level).astype(int)
-            for col, levels in self.categories_.items()
-            for level in levels
-        }
+    def transform(self, X):
+        dummies = {f"{c}_{v}": (X[c] == v).astype(int) for c, values in self.categories_.items() for v in values}
         return X.drop(columns=self.columns).assign(**dummies)

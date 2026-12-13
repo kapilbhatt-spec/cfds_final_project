@@ -1,8 +1,4 @@
-"""Model registry: name -> estimator factory + hyperparameter search space.
-
-To add a model, add an entry. Parameter names are those of the estimator
-itself (the pipeline prefixes them with `model__`).
-"""
+# Models and their hyperparameter search spaces. To add a model, add an entry.
 
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression

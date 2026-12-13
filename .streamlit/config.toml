@@ -1,15 +1,17 @@
-# Dark "midnight" theme. Custom HTML colours live in the CSS variables in frontend/app.py.
+# Dark theme that sits on the background photo. Custom HTML colours: frontend/style.css
 [theme]
 base = "dark"
-primaryColor = "#8B7BFF"
-backgroundColor = "#0B0A1A"
-secondaryBackgroundColor = "#1A1833"
-textColor = "#ECEBFF"
-borderColor = "#2E2A55"
+primaryColor = "#3B82F6"
+backgroundColor = "#0B1220"
+secondaryBackgroundColor = "#1E293B"
+textColor = "#F1F5F9"
+borderColor = "#334155"
 showWidgetBorder = true
-baseRadius = "large"
-font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap, sans-serif"
-headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap, sans-serif"
+baseRadius = "medium"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
 
 [client]
 toolbarMode = "minimal"
+
+[server]
+enableStaticServing = true  # serves frontend/static/ at app/static/ (background photo)

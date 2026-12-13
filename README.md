@@ -42,7 +42,7 @@ src/smart_phone_addiction_app/
 ├── metrics.py        # PROBA_METRICS, LABEL_METRICS, evaluate()
 └── pipeline.py       # build_pipeline, tune, run, save, load_model
 api/main.py           # FastAPI: GET /health, POST /predict, POST /predict/batch
-frontend/app.py       # Streamlit UI: live risk, presets, quick wins, what-if chart (theme: .streamlit/config.toml)
+frontend/app.py       # Streamlit UI: 3-step questionnaire -> risk + quick wins (styles: style.css, photo: static/background.jpg, theme: .streamlit/config.toml)
 scripts/train.py      # CLI entry point for training
 notebooks/            # walkthrough of the pipeline step by step
 tests/                # pytest: preprocessing, features, pipeline, API
@@ -106,7 +106,7 @@ curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d '{
 # {"probability": 0.92, "addicted_label": 1}
 ```
 
-`POST /predict/batch` takes a JSON list of up to 1000 such datapoints and returns a list of predictions. The frontend uses it to score the current profile and all of its what-if variants in one request.
+`POST /predict/batch` takes a JSON list of up to 1000 such datapoints and returns a list of predictions. The frontend uses it to score the current profile and its quick-win variants in one request.
 
 The request schema is generated from `config.py`, which sets the numeric ranges and the allowed category levels. Invalid input returns `422`.
 
@@ -146,3 +146,7 @@ The model must implement `predict_proba`. It becomes available as `--model rando
 **New metric.** Add a `(y_true, y) -> float` function to `PROBA_METRICS` (it receives probabilities) or `LABEL_METRICS` (it receives 0/1 labels) in `metrics.py`.
 
 **New or changed input column.** Edit `NUMERIC_RANGES` or `CATEGORIES` in `config.py`. The preprocessing, the API schema and the Streamlit form all read from these.
+
+## Credits
+
+Background photo by [Adrian Swancar](https://unsplash.com/@a_d_s_w) on [Unsplash](https://unsplash.com/photos/man-holding-smartphone-in-close-up-photography-JXXdS4gbCTI), used under the [Unsplash License](https://unsplash.com/license).

@@ -12,6 +12,8 @@ import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 
+from .config import CATEGORIES
+
 FeatureFn = Callable[[pd.DataFrame], pd.Series]
 FEATURES: dict[str, FeatureFn] = {}
 
@@ -54,7 +56,9 @@ def notifications_per_open(df: pd.DataFrame) -> pd.Series:
 
 @feature
 def stress_score(df: pd.DataFrame) -> pd.Series:
-    return df["stress_level"].map({"Low": 0, "Medium": 1, "High": 2}).astype(float)
+    """Stress level as 0, 1, 2, ... following the order of its levels in config.CATEGORIES."""
+    levels = CATEGORIES["stress_level"]
+    return df["stress_level"].map({level: i for i, level in enumerate(levels)}).astype(float)
 
 
 class FeatureBuilder(BaseEstimator, TransformerMixin):

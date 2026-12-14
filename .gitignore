@@ -16,3 +16,8 @@ models/*
 .DS_Store
 .ipynb_checkpoints/
 .pytest_cache/
+
+#Gshan files
+gshan_notes.txt
+gshan_project_guide.md
+

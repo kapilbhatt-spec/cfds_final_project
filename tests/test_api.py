@@ -43,6 +43,8 @@ def test_predict_rejects_invalid_input(client):
     assert client.post("/predict", json={"age": 200}).status_code == 422
     assert client.post("/predict", json={"gender": "Robot"}).status_code == 422
     assert client.post("/predict", json={"age": "twenty"}).status_code == 422
+    assert client.post("/predict", json={"gaming_hours": True}).status_code == 422  # not read as 1
+    assert client.post("/predict", json={"age": "22"}).status_code == 422  # numbers are not sent as text
     assert client.post("/predict", json={"gender": "male"}).status_code == 422  # levels are case-sensitive
 
 

@@ -24,7 +24,8 @@ Predicts whether a person is addicted to their smartphone from their usage habit
 
 - Every input field is optional. Missing values are filled by the trained pipeline
   (median for numbers, most frequent level for categories).
-- Numbers must be finite and inside the documented range. Categories are case-sensitive.
+- Numbers must be JSON numbers (not `true` or `"22"`), finite, and inside the documented range.
+  Categories are case-sensitive.
 - Unknown fields are rejected. `id` is accepted and ignored.
 - `addicted_label` is 1 when `probability` ≥ {THRESHOLD}, otherwise 0.
 - Invalid input returns **422**; `detail[].loc` names the offending field.
@@ -36,7 +37,7 @@ Datapoint = create_model(
     "Datapoint",
     __config__=ConfigDict(extra="forbid"),
     id=(int | None, Field(None, description="Dataset row id. Accepted and ignored.")),
-    **{c: (float | None, Field(None, ge=lo, le=hi, allow_inf_nan=False, examples=[default],
+    **{c: (float | None, Field(None, ge=lo, le=hi, allow_inf_nan=False, strict=True, examples=[default],
                                description=f"From {lo} to {hi}. Missing: training median."))
        for c, (lo, hi, default) in NUMERIC_RANGES.items()},
     **{c: (Literal[tuple(levels)] | None, Field(None, examples=[levels[0]],

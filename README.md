@@ -123,7 +123,7 @@ A JSON object in the format of a row of `test.csv`:
 | `id` | integer | accepted and ignored |
 
 - Every field is optional. A missing field, or `null`, is filled by the pipeline: the training median for numbers, the most frequent level for text.
-- Numbers must be finite (`NaN` and `Infinity` are rejected). Text values are case-sensitive (`"male"` is rejected).
+- Numbers must be JSON numbers: `true` and `"22"` are rejected, `22` and `22.0` are accepted. They must also be finite (`NaN` and `Infinity` are rejected). Text values are case-sensitive (`"male"` is rejected).
 - Unknown fields are rejected, so a typo such as `"sleep_hour"` returns an error instead of being silently ignored. This includes the target column `addicted_label`.
 
 ### Output: a prediction
@@ -149,7 +149,8 @@ curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d '{
 
 | Status | When |
 |---|---|
-| `422` | A value is out of range, not a number, `NaN` or `Infinity`, or not an allowed level; a field is unknown; the body is not valid JSON; a batch is empty or has more than 1000 datapoints. |
+| `422` | A value is out of range, not a number (including `true` and numbers sent as text), `NaN` or `Infinity`, or not an allowed level; a field is unknown; the body is not valid JSON; a batch is empty or has more than 1000 datapoints. |
+| `400` | The body is not valid UTF-8 text. |
 | `405` | Wrong method, for example `GET /predict`. |
 | `404` | Unknown path. |
 

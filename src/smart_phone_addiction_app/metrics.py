@@ -1,12 +1,12 @@
 # Evaluation metrics. To add one, put it in the matching dict.
 
 import numpy as np
-from sklearn.metrics import (accuracy_score, brier_score_loss, f1_score, log_loss,
+from sklearn.metrics import (accuracy_score, average_precision_score, f1_score,
                              precision_score, recall_score, roc_auc_score)
 
 THRESHOLD = 0.5
 
-PROBA_METRICS = {"roc_auc": roc_auc_score, "log_loss": log_loss, "brier": brier_score_loss}
+PROBA_METRICS = {"roc_auc": roc_auc_score,"pr_auc": average_precision_score,}
 LABEL_METRICS = {"accuracy": accuracy_score, "precision": precision_score, "recall": recall_score, "f1": f1_score}
 
 

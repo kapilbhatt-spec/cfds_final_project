@@ -1,4 +1,4 @@
-# Smartphone Addiction Predictor
+# Smartphone Addiction Predictor - Gshan Irigoin, Kapil Bhatt, Roy Gal
 
 Predicts whether a person is addicted to their smartphone (`addicted_label`, binary) from usage habits, using the [Kaggle Playground Series S6E8](https://www.kaggle.com/competitions/playground-series-s6e8) dataset.
 

@@ -36,7 +36,7 @@ By default the frontend calls `http://localhost:8000`. Set `API_URL` to use a di
 src/smart_phone_addiction_app/
 ├── config.py         # paths, column names, input ranges and categories (single source of truth)
 ├── data.py           # load_data, split (stratified train/test), to_frame (records -> DataFrame)
-├── preprocessing.py  # Imputer, OneHotEncoder (sklearn transformers, DataFrame in/out)
+├── preprocessing.py  # imputer, one_hot_encoder: sklearn's SimpleImputer / OneHotEncoder on chosen columns
 ├── features.py       # @feature registry + FeatureBuilder transformer
 ├── models.py         # MODELS registry: estimator factory + hyperparameter space
 ├── metrics.py        # PROBA_METRICS, LABEL_METRICS, evaluate()
@@ -56,10 +56,10 @@ models/               # model.joblib, metrics.json (generated, not committed)
 
 | Step | What it does |
 |---|---|
-| `impute_numeric` | `Imputer(strategy="median")` on the numeric columns |
-| `impute_categorical` | `Imputer(strategy="most_frequent")` on the categorical columns |
+| `impute_numeric` | `imputer(strategy="median")` (sklearn `SimpleImputer`) on the numeric columns |
+| `impute_categorical` | `imputer(strategy="most_frequent")` on the categorical columns |
 | `features` | `FeatureBuilder` adds every registered feature (see below) |
-| `encode` | `OneHotEncoder` turns each categorical column into 0/1 columns |
+| `encode` | `one_hot_encoder` (sklearn `OneHotEncoder`) turns each categorical column into 0/1 columns; unseen categories become all zeros |
 | `scale` | `StandardScaler` (needed by linear models, harmless for trees) |
 | `model` | an estimator from the `MODELS` registry |
 
@@ -123,7 +123,16 @@ def total_screen_week(df: pd.DataFrame) -> pd.Series:
 
 The function receives imputed data, with categoricals still as strings. It must return a Series and must not modify `df`. Add a test in `tests/test_features.py`.
 
-**New preprocessor.** Write a `BaseEstimator, TransformerMixin` class in `preprocessing.py` that follows these rules:
+**New preprocessor.** First check whether scikit-learn already has it. If it does, wrap it with `on_columns` in `preprocessing.py` so it only touches the columns you choose and keeps a DataFrame output:
+
+```python
+from sklearn.preprocessing import OrdinalEncoder
+
+def ordinal_encoder(columns):
+    return on_columns(OrdinalEncoder(), columns)
+```
+
+If scikit-learn has nothing suitable, write a `BaseEstimator, TransformerMixin` class that follows these rules:
 
 - `__init__` only stores its arguments.
 - `fit` learns state into attributes ending in `_`.

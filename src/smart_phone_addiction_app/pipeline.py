@@ -12,15 +12,15 @@ from .data import load_data, split
 from .features import FeatureBuilder
 from .metrics import evaluate
 from .models import MODELS
-from .preprocessing import Imputer, OneHotEncoder
+from .preprocessing import imputer, one_hot_encoder
 
 
 def build_pipeline(model_name="hist_gb"):
     return Pipeline([
-        ("impute_numeric", Imputer(NUMERIC_COLS, strategy="median")),
-        ("impute_categorical", Imputer(CATEGORICAL_COLS, strategy="most_frequent")),
+        ("impute_numeric", imputer(NUMERIC_COLS, strategy="median")),
+        ("impute_categorical", imputer(CATEGORICAL_COLS, strategy="most_frequent")),
         ("features", FeatureBuilder()),
-        ("encode", OneHotEncoder(CATEGORICAL_COLS)),
+        ("encode", one_hot_encoder(CATEGORICAL_COLS)),
         ("scale", StandardScaler().set_output(transform="pandas")),
         ("model", MODELS[model_name]["estimator"]()),
     ])

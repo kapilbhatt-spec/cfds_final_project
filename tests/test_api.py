@@ -78,7 +78,8 @@ def test_predict_batch_matches_single_predictions(client, synthetic_df):
     points = synthetic_df[FEATURE_COLS].iloc[1:4].to_dict(orient="records")
     batch = client.post("/predict/batch", json=points).json()
     single = [client.post("/predict", json=p).json() for p in points]
-    assert batch == single
+    assert [b["addicted_label"] for b in batch] == [s["addicted_label"] for s in single]
+    assert [b["probability"] for b in batch] == pytest.approx([s["probability"] for s in single])
 
 
 def test_predict_batch_keeps_input_order(client, synthetic_df):

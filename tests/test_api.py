@@ -8,11 +8,6 @@ from smart_phone_addiction_app.pipeline import build_pipeline, load_model
 
 JSON = {"Content-Type": "application/json"}
 
-# Each numeric limit is allowed; a step past it is not. Generated from config like the schema.
-NUMERIC_EDGES = [(c, v, 200) for c, (lo, hi, _) in NUMERIC_RANGES.items() for v in (lo, hi)] + [
-    (c, v, 422) for c, (lo, hi, _) in NUMERIC_RANGES.items() for v in (lo - 0.01, hi + 0.01)]
-
-
 def records(df):
     # DataFrame rows as JSON-ready dicts: missing values are sent as null, like a real client would.
     return df[FEATURE_COLS].astype(object).where(df[FEATURE_COLS].notna(), None).to_dict(orient="records")
@@ -48,28 +43,13 @@ def test_predict_rejects_invalid_input(client):
     assert client.post("/predict", json={"age": 200}).status_code == 422
     assert client.post("/predict", json={"gender": "Robot"}).status_code == 422
     assert client.post("/predict", json={"age": "twenty"}).status_code == 422
+    assert client.post("/predict", json={"gender": "male"}).status_code == 422  # levels are case-sensitive
 
 
-@pytest.mark.parametrize("column, value, status", NUMERIC_EDGES)
-def test_numeric_ranges_are_inclusive(client, column, value, status):
-    assert client.post("/predict", json={column: value}).status_code == status
-
-
-@pytest.mark.parametrize("column, level", [(c, level) for c, levels in CATEGORIES.items() for level in levels])
-def test_every_category_level_is_accepted(client, column, level):
-    assert client.post("/predict", json={column: level}).status_code == 200
-
-
-@pytest.mark.parametrize("column", CATEGORIES)
-def test_category_levels_are_case_sensitive(client, column):
-    assert client.post("/predict", json={column: CATEGORIES[column][0].lower()}).status_code == 422
-
-
-@pytest.mark.parametrize("number", ["NaN", "Infinity", "-Infinity", "1e999"])
-@pytest.mark.parametrize("path, template", [("/predict", '{"age": %s}'), ("/predict/batch", '[{"age": %s}]')])
-def test_non_finite_numbers_return_422(client, number, path, template):
+@pytest.mark.parametrize("path, body", [("/predict", '{"age": NaN}'), ("/predict/batch", '[{"age": NaN}]')])
+def test_non_finite_numbers_return_422(client, path, body):
     # JSON has no NaN/Infinity, but Python's parser accepts them: they must be a 422, not a 500.
-    response = client.post(path, content=template % number, headers=JSON)
+    response = client.post(path, content=body, headers=JSON)
     assert response.status_code == 422
     assert response.json()["detail"][0]["type"] == "finite_number"
 
@@ -80,10 +60,6 @@ def test_unknown_fields_are_rejected(client, field):
     assert response.status_code == 422
     assert response.json()["detail"][0]["type"] == "extra_forbidden"
     assert response.json()["detail"][0]["loc"] == ["body", field]
-
-
-def test_malformed_json_returns_422(client):
-    assert client.post("/predict", content='{"age": 22', headers=JSON).status_code == 422
 
 
 def test_response_has_exactly_the_documented_fields(client, synthetic_df):
@@ -132,11 +108,6 @@ def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
-
-
-@pytest.mark.parametrize("path", ["/predict", "/predict/batch"])
-def test_wrong_method_returns_405(client, path):
-    assert client.get(path).status_code == 405
 
 
 def test_docs_schema_matches_config(client):

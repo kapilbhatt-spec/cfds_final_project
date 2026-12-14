@@ -66,13 +66,12 @@ models/               # model.joblib, metrics.json (generated, not committed)
 `run()` then:
 
 1. Splits `train.csv` 80/20, stratified on the target.
-2. Tunes hyperparameters with `RandomizedSearchCV` (3-fold CV, ROC AUC) on a 50k-row sample.
+2. Tunes hyperparameters with `RandomizedSearchCV` (3-fold CV, ROC AUC) on a 50k-row sample (the `tune_sample` argument of `run()`).
 3. Refits the best configuration on the full train split.
 4. Evaluates it on the hold-out split.
 5. Saves `models/model.joblib` and `models/metrics.json`.
 
-
-Options: `uv run python scripts/train.py --model logistic_regression --n-iter 5 --cv 3 --tune-sample 50000`.
+Options: `uv run python scripts/train.py --model logistic_regression --n-iter 5 --cv 3`.
 
 ### Features
 
@@ -87,9 +86,9 @@ Options: `uv run python scripts/train.py --model logistic_regression --n-iter 5 
 
 ### Metrics
 
-ROC AUC (the competition metric), log loss and Brier score are computed on probabilities. Accuracy, precision, recall and F1 are computed on labels at a 0.5 threshold.
+ROC AUC (the competition metric) and PR AUC (average precision) are computed on probabilities. Accuracy, precision, recall and F1 are computed on labels at a 0.5 threshold.
 
-Current results for `hist_gb` on the hold-out set: ROC AUC 0.961, accuracy 0.898, F1 0.928 (CV ROC AUC 0.950). The full report is in `models/metrics.json`.
+Current results for `hist_gb` on the hold-out set: ROC AUC 0.960, PR AUC 0.984, accuracy 0.897, F1 0.928 (CV ROC AUC 0.950). The full report is in `models/metrics.json`.
 
 ## API
 

@@ -20,10 +20,10 @@ def test_imputer_uses_statistics_learned_in_fit(raw_df):
 def test_imputer_uses_training_median():
     # df with median 21.0
     training_df = pd.DataFrame({"age": [18.0, 21.0, 33.0]})
-    imputer = Imputer(["age"], "median").fit(training_df)
-    # df with one missing age, hence median 30.0
+    fitted = imputer(["age"], "median").fit(training_df)
+    # df with one missing age: it must get the training median (21.0), not this df's median (31.0)
     second_df = pd.DataFrame({"age": [None, 30.0, 32.0]})
-    result = imputer.transform(second_df)
+    result = fitted.transform(second_df)
     assert result.loc[0, "age"] == 21.0
     assert result.loc[1, "age"] == 30.0
 

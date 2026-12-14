@@ -93,7 +93,45 @@ Current results for `hist_gb` on the hold-out set: ROC AUC 0.961, accuracy 0.898
 
 ## API
 
-`POST /predict` takes a JSON object with one datapoint, in the same format as a row of the dataset. All fields are optional: missing values are imputed. An `id` key is accepted and ignored.
+The API is the contract between the trained model and its clients: the Streamlit app, `curl`, or any other program. Its schema is generated from `config.py` and `metrics.py`, so the rules below and the interactive docs at http://localhost:8000/docs always match what the API accepts.
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| `GET` | `/health` | none | `{"status": "ok"}` |
+| `POST` | `/predict` | one datapoint | one prediction |
+| `POST` | `/predict/batch` | a list of 1 to 1000 datapoints | a list of predictions, in the same order |
+| `GET` | `/` | none | redirect to `/docs` |
+
+### Input: a datapoint
+
+A JSON object in the format of a row of `test.csv`:
+
+| Field | Type | Allowed values |
+|---|---|---|
+| `age` | number | 18 to 35 |
+| `daily_screen_time_hours` | number | 0 to 15 |
+| `social_media_hours` | number | 0 to 8 |
+| `gaming_hours` | number | 0 to 4 |
+| `work_study_hours` | number | 0 to 6 |
+| `sleep_hours` | number | 4 to 9 |
+| `notifications_per_day` | number | 0 to 250 |
+| `app_opens_per_day` | number | 0 to 180 |
+| `weekend_screen_time` | number | 0 to 18 |
+| `gender` | text | `"Female"`, `"Male"`, `"Other"` |
+| `stress_level` | text | `"Low"`, `"Medium"`, `"High"` |
+| `academic_work_impact` | text | `"No"`, `"Yes"` |
+| `id` | integer | accepted and ignored |
+
+- Every field is optional. A missing field, or `null`, is filled by the pipeline: the training median for numbers, the most frequent level for text.
+- Numbers must be finite (`NaN` and `Infinity` are rejected). Text values are case-sensitive (`"male"` is rejected).
+- Unknown fields are rejected, so a typo such as `"sleep_hour"` returns an error instead of being silently ignored. This includes the target column `addicted_label`.
+
+### Output: a prediction
+
+| Field | Type | Meaning |
+|---|---|---|
+| `probability` | number from 0 to 1 | probability that the person is addicted |
+| `addicted_label` | `0` or `1` | `1` if `probability` ≥ 0.5 |
 
 ```bash
 curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d '{
@@ -102,12 +140,26 @@ curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d '{
   "app_opens_per_day": 38, "weekend_screen_time": 8.63,
   "gender": "Male", "stress_level": "Medium", "academic_work_impact": "No"
 }'
-# {"probability": 0.92, "addicted_label": 1}
+# {"probability": 0.8233..., "addicted_label": 1}   (the exact value depends on the trained model)
 ```
 
-`POST /predict/batch` takes a JSON list of up to 1000 such datapoints and returns a list of predictions. The frontend uses it to score the current profile and its quick-win variants in one request.
+`POST /predict/batch` takes a JSON list of such datapoints and scores them in one call. The frontend uses it to score the current profile and its quick-win variants together. The response list has the same length and order as the request. If any datapoint is invalid, the whole request fails and nothing is predicted.
 
-The request schema is generated from `config.py`, which sets the numeric ranges and the allowed category levels. Invalid input returns `422`.
+### Errors
+
+| Status | When |
+|---|---|
+| `422` | A value is out of range, not a number, `NaN` or `Infinity`, or not an allowed level; a field is unknown; the body is not valid JSON; a batch is empty or has more than 1000 datapoints. |
+| `405` | Wrong method, for example `GET /predict`. |
+| `404` | Unknown path. |
+
+A `422` body lists every problem found, and `loc` says where each one is (`["body", 1, "sleep_hours"]` is the second datapoint of a batch):
+
+```json
+{"detail": [{"type": "less_than_equal", "loc": ["body", "age"], "msg": "Input should be less than or equal to 35", "input": 40, "ctx": {"le": 35.0}}]}
+```
+
+The API loads `models/model.joblib` at startup. If the file is missing, the server does not start and tells you to run `scripts/train.py` first.
 
 ## Extending the library
 

@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
-from pydantic import BaseModel, Field, create_model
+from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from smart_phone_addiction_app.config import CATEGORIES, NUMERIC_RANGES
 from smart_phone_addiction_app.data import to_frame
@@ -16,8 +16,11 @@ from smart_phone_addiction_app.metrics import THRESHOLD
 from smart_phone_addiction_app.pipeline import load_model
 
 # Input schema built from config; missing fields are allowed and filled by the pipeline.
+# Unknown fields are rejected, so a typo like "sleep_hour" is not silently ignored.
 Datapoint = create_model(
     "Datapoint",
+    __config__=ConfigDict(extra="forbid"),
+    id=(int | None, None),  # dataset row id: accepted and ignored
     **{c: (float | None, Field(None, ge=lo, le=hi, allow_inf_nan=False)) for c, (lo, hi, _) in NUMERIC_RANGES.items()},
     **{c: (Literal[tuple(levels)] | None, None) for c, levels in CATEGORIES.items()},
 )

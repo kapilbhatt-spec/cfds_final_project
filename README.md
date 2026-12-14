@@ -88,7 +88,7 @@ Options: `uv run python scripts/train.py --model logistic_regression --n-iter 5 
 
 ROC AUC (the competition metric) and PR AUC (average precision) are computed on probabilities. Accuracy, precision, recall and F1 are computed on labels at a 0.5 threshold.
 
-Current results for `hist_gb` on the hold-out set: ROC AUC 0.960, PR AUC 0.984, accuracy 0.897, F1 0.928 (CV ROC AUC 0.950). The full report is in `models/metrics.json`.
+Current results for `hist_gb` on the hold-out set: ROC AUC 0.962, PR AUC 0.985, accuracy 0.899, precision 0.924, recall 0.935, F1 0.929 (CV ROC AUC 0.948). The full report is in `models/metrics.json`.
 
 ## API
 

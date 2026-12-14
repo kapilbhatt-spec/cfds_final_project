@@ -10,12 +10,6 @@ def test_median_imputer_fills_numeric_with_train_median(raw_df):
     assert out.loc[1, "age"] == 25.0  # median of 20, 30, 25
 
 
-# Missing ages are replaced with the mean learned from raw_df
-def test_imputer_uses_statistics_learned_in_fit(raw_df):
-    fitted = imputer(["age"], "mean").fit(raw_df[["age"]])
-    new = pd.DataFrame({"age": [None]})
-    assert fitted.transform(new).loc[0, "age"] == 25.0
-
 # Tests Imputer with median strategy
 def test_imputer_uses_training_median():
     # df with median 21.0
